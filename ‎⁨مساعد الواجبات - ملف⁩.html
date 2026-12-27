@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مساعد الواجبات</title>
+<style>
+  :root{
+    --bg:#e6f3ef; --surface:#ffffff; --surface2:#f2faf7; --ink:#123332; --muted:#4d6b68;
+    --primary:#0e7c6b; --primary-ink:#ffffff; --amber:#f2a81d; --coral:#e4572e; --violet:#5b5bd6;
+    --line:#cfe5de; --hint-bg:#fff6df; --hint-line:#f2cf7e; --ok-bg:#e2f6ec; --ok:#0c7a4d;
+    --bad-bg:#fdeee8; --shadow:0 3px 0 rgba(18,51,50,.14);
+    --dot:rgba(14,124,107,.13);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1e1c; --surface:#15302c; --surface2:#1a3833; --ink:#eaf6f3; --muted:#a7c6c0;
+      --primary:#2fbf9f; --primary-ink:#06231c; --amber:#ffb63d; --coral:#ff8a63; --violet:#a3a3ff;
+      --line:#27514a; --hint-bg:#3a3115; --hint-line:#8a6d1f; --ok-bg:#123c2a; --ok:#5fe0a8;
+      --bad-bg:#42231a; --shadow:0 3px 0 rgba(0,0,0,.4); --dot:rgba(47,191,159,.14);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink); background:var(--bg);
+    background-image:radial-gradient(var(--dot) 1.6px, transparent 1.7px);
+    background-size:22px 22px;
+    font-family:"Segoe UI", Tahoma, "Noto Kufi Arabic", "Noto Sans Arabic", Arial, sans-serif;
+    line-height:1.75; font-size:17px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 48px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .math{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.2px}
+
+  header.top{display:flex;align-items:center;gap:14px;margin:6px 2px 14px}
+  .mark{flex:0 0 auto;width:58px;height:58px;border-radius:18px;background:var(--primary);
+    display:grid;place-items:center;box-shadow:var(--shadow)}
+  .mark svg{width:34px;height:34px}
+  header.top h1{margin:0;font-size:1.75rem;line-height:1.25}
+  header.top p{margin:0;color:var(--muted);font-size:.98rem}
+  .stars-pill{margin-inline-start:auto;flex:0 0 auto;background:var(--surface);border:2px solid var(--amber);
+    border-radius:999px;padding:6px 16px;font-weight:800;font-size:1.1rem;box-shadow:var(--shadow);position:relative}
+  .stars-pill .st{color:var(--amber)}
+  .stars-pill.pulse{animation:pulse .55s ease}
+  @keyframes pulse{40%{transform:scale(1.18) rotate(-2deg)}}
+  .float-star{position:absolute;inset-inline-start:8px;top:-6px;color:var(--amber);font-weight:900;
+    animation:floatUp 1.1s ease forwards;pointer-events:none;white-space:nowrap}
+  @keyframes floatUp{to{transform:translateY(-34px);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.stars-pill.pulse,.float-star{animation:none}}
+
+  .honest{background:var(--surface2);border:1.5px dashed var(--primary);border-radius:16px;
+    padding:10px 16px;font-size:.95rem;color:var(--muted);margin-bottom:16px}
+  .honest b{color:var(--ink)}
+
+  nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;position:sticky;top:8px;z-index:5}
+  nav.tabs button{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--surface);
+    font-weight:800;font-size:1.02rem;box-shadow:var(--shadow)}
+  nav.tabs button[aria-selected="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+
+  .card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:20px 18px;
+    box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:1.3rem}
+  .card h3{margin:0 0 4px;font-size:1.12rem}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:.97rem}
+  label.lbl{display:block;font-weight:800;margin:14px 0 8px}
+  label.lbl:first-of-type{margin-top:0}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:50px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);
+    background:var(--surface2);font-weight:800;font-size:1.02rem;display:inline-flex;align-items:center;gap:8px}
+  .chip .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--surface);box-shadow:var(--shadow)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1 1 180px}
+  select,input[type="text"],input[type="number"],textarea{
+    width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--surface2);
+    padding:10px 14px;font-size:1.05rem}
+  textarea{min-height:104px;resize:vertical;line-height:1.7}
+  select:focus,input:focus,textarea:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:transparent}
+
+  .btn{min-height:54px;padding:10px 22px;border-radius:16px;border:2px solid var(--line);
+    background:var(--surface2);font-weight:800;font-size:1.05rem;box-shadow:var(--shadow)}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+  .btn.amber{background:var(--amber);color:#3a2703;border-color:var(--amber)}
+  .btn.big{width:100%;min-height:62px;font-size:1.2rem;margin-top:16px}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.small{min-height:46px;padding:6px 16px;font-size:.98rem}
+
+  .examples{margin-top:14px}
+  .examples .cap{color:var(--muted);font-size:.92rem;font-weight:700;margin-bottom:6px}
+  .ex{min-height:46px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--surface);font-size:.97rem;font-weight:700;margin:0 0 8px 6px}
+
+  .photo-box{margin-top:12px}
+  .photo-box img{max-width:100%;border-radius:16px;border:2px solid var(--line);display:block}
+  .photo-note{background:var(--hint-bg);border:1.5px solid var(--hint-line);border-radius:14px;
+    padding:8px 14px;margin-top:10px;font-size:.97rem}
+
+  .badge{display:inline-block;background:var(--violet);color:#fff;border-radius:999px;
+    padding:2px 14px;font-size:.88rem;font-weight:800;margin-bottom:8px}
+  @media (prefers-color-scheme: dark){.badge{color:#14143a}}
+  .hint-box{background:var(--hint-bg);border:2px solid var(--hint-line);border-radius:16px;padding:12px 16px;margin:12px 0}
+  .hint-box .cap{font-weight:900;color:var(--coral)}
+  .attempt{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .attempt input{flex:1 1 160px}
+  .feedback{border-radius:14px;padding:10px 16px;margin-top:12px;font-weight:700;display:none}
+  .feedback.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+  .feedback.bad{display:block;background:var(--bad-bg);color:var(--coral)}
+  ol.steps{margin:12px 0;padding:0;list-style:none;counter-reset:st}
+  ol.steps li{counter-increment:st;position:relative;padding:10px 52px 10px 14px;margin-bottom:10px;
+    background:var(--surface2);border:1.5px solid var(--line);border-radius:16px}
+  ol.steps li::before{content:counter(st);position:absolute;inset-inline-start:12px;top:10px;
+    width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--primary-ink);
+    display:grid;place-items:center;font-weight:900}
+  .final-answer{background:var(--ok-bg);border:2px solid var(--ok);border-radius:16px;
+    padding:12px 16px;font-size:1.12rem;font-weight:800;margin-top:6px}
+  .practice{border-top:2px dashed var(--line);margin-top:18px;padding-top:16px}
+  .opt{display:block;width:100%;text-align:start;min-height:54px;margin-bottom:10px;padding:10px 16px;
+    border-radius:14px;border:2px solid var(--line);background:var(--surface2);font-weight:700;font-size:1.05rem}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.wrong{border-color:var(--coral);background:var(--bad-bg)}
+
+  .tools-grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media (min-width:680px){.tools-grid{grid-template-columns:1fr 1fr}}
+  .frac-inputs{display:flex;align-items:center;gap:8px;direction:ltr;justify-content:center;margin:10px 0}
+  .frac-inputs input{width:64px;text-align:center;padding:8px 4px}
+  .frac-col{display:flex;flex-direction:column;gap:6px}
+  .frac-bar{height:3px;background:var(--ink);border-radius:2px}
+  .frac-inputs select{width:70px;text-align:center;padding:8px 2px}
+  .tool-out{margin-top:12px}
+  .tool-out:empty{display:none}
+  .mini-steps{margin:0;padding-inline-start:22px}
+  .mini-steps li{margin-bottom:6px}
+  .mul-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  @media (min-width:680px){.mul-grid{grid-template-columns:repeat(4,1fr)}}
+  .mul-cell{background:var(--surface2);border:1.5px solid var(--line);border-radius:12px;
+    text-align:center;padding:8px 2px;font-weight:800;direction:ltr}
+
+  .timer-face{text-align:center;padding:8px 0 4px}
+  .timer-mode{font-weight:900;font-size:1.15rem;color:var(--primary)}
+  .timer-clock{font-size:4.4rem;font-weight:900;line-height:1.15;direction:ltr;font-variant-numeric:tabular-nums}
+  .bar{height:16px;border-radius:999px;background:var(--surface2);border:2px solid var(--line);overflow:hidden;margin:12px 0 18px}
+  .bar>i{display:block;height:100%;width:100%;background:var(--amber);border-radius:999px;transition:width .4s linear}
+  .timer-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .timer-btns .btn{flex:1 1 130px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .seg button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);font-weight:800}
+  .seg button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#3a2703}
+
+  .hist-item{display:block;width:100%;text-align:start;background:var(--surface2);border:1.5px solid var(--line);
+    border-radius:14px;padding:10px 14px;margin-bottom:10px;min-height:52px}
+  .hist-item .meta{color:var(--muted);font-size:.88rem}
+  .empty{color:var(--muted);text-align:center;padding:18px 0}
+  footer{color:var(--muted);text-align:center;font-size:.92rem;margin-top:22px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5z"/>
+        <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>
+        <path d="M9 7.5h6M9 11h4"/>
+      </svg>
+    </div>
+    <div>
+      <h1>مساعد الواجبات</h1>
+      <p>تلميح أولاً… ثم تحاول بنفسك، وبعدها الحل كاملاً</p>
+    </div>
+    <div class="stars-pill" id="starsPill" title="نجومك"><span class="st">★</span> <span id="starsCount">0</span></div>
+  </header>
+
+  <div class="honest">
+    <b>نسخة ملف تعمل بدون إنترنت وبدون تسجيل.</b>
+    تشرح المواضيع الشائعة بقواعد محلية داخل جهازك (حساب وكسور ونسب ومعادلات ودروس مختصرة)،
+    فإذا كان سؤالك خارجها جرّب كتابة الكلمة المفتاحية منه أو مثالاً قريباً. الصورة للمعاينة فقط، واكتب نص السؤال عشان أشرحه.
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="أقسام التطبيق">
+    <button role="tab" data-tab="ask" aria-selected="true">اسأل</button>
+    <button role="tab" data-tab="tools" aria-selected="false">أدوات</button>
+    <button role="tab" data-tab="timer" aria-selected="false">مؤقّت</button>
+    <button role="tab" data-tab="history" aria-selected="false">سجلي</button>
+  </nav>
+
+  <!-- ===== اسأل ===== -->
+  <section id="tab-ask">
+    <div class="card">
+      <label class="lbl">المادة</label>
+      <div class="chips" id="subjectChips"></div>
+
+      <label class="lbl" for="gradeSel">الصف</label>
+      <select id="gradeSel"></select>
+
+      <label class="lbl" for="qText">اكتب سؤال الواجب</label>
+      <textarea id="qText" placeholder="مثال: 1/2 + 1/4   أو: ما التمثيل الضوئي؟   أو: وزّع 24 قلماً على 4 طلاب بالتساوي، كم نصيب كل طالب؟"></textarea>
+
+      <div class="row" style="margin-top:12px">
+        <label class="btn small" for="photoInput" style="display:inline-flex;align-items:center">أضف صورة السؤال</label>
+        <input id="photoInput" type="file" accept="image/*" class="hidden" />
+        <button class="btn small hidden" id="photoRemove" type="button">حذف الصورة</button>
+      </div>
+      <div class="photo-box hidden" id="photoBox">
+        <img id="photoImg" alt="صورة سؤال الواجب" />
+        <div class="photo-note">الصورة للمعاينة والمراجعة فقط — ما أقدر أقرأها. اكتب نص السؤال في المربع فوق، وبعدها اضغط «اشرح لي».</div>
+      </div>
+
+      <div class="examples">
+        <div class="cap">جرّب مثالاً جاهزاً:</div>
+        <div id="examples"></div>
+      </div>
+
+      <button class="btn primary big" id="explainBtn" type="button">اشرح لي خطوة بخطوة</button>
+    </div>
+
+    <div class="card hidden" id="resultCard" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== أدوات ===== -->
+  <section id="tab-tools" class="hidden">
+    <div class="tools-grid">
+      <div class="card">
+        <h3>حاسبة الكسور</h3>
+        <p class="sub">اجمع أو اطرح أو اضرب أو اقسم كسرين، مع الخطوات.</p>
+        <div class="frac-inputs">
+          <div class="frac-col">
+            <input type="number" id="fA" value="1" aria-label="بسط الكسر الأول" />
+            <div class="frac-bar"></div>
+            <input type="number" id="fB" value="2" aria-label="مقام الكسر الأول" />
+          </div>
+          <select id="fOp" aria-label="العملية">
+            <option value="+">+</option><option value="-">−</option>
+            <option value="*">×</option><option value="/">÷</option>
+          </select>
+          <div class="frac-col">
+            <input type="number" id="fC" value="1" aria-label="بسط الكسر الثاني" />
+            <div class="frac-bar"></div>
+            <input type="number" id="fD" value="4" aria-label="مقام الكسر الثاني" />
+          </div>
+        </div>
+        <button class="btn primary" id="fracBtn" type="button" style="width:100%">احسب الكسر</button>
+        <div class="tool-out" id="fracOut"></div>
+      </div>
+
+      <div class="card">
+        <h3>حاسبة النسب المئوية</h3>
+        <p class="sub">كم تساوي نسبة مئوية من عدد؟</p>
+        <div class="row">
+          <div class="grow"><label class="lbl" for="pPct">النسبة ٪</label>
+            <input type="number" id="pPct" value="15" /></div>
+          <div class="grow"><label class="lbl" for="pOf">من العدد</label>
+            <input type="number" id="pOf" value="200" /></div>
+        </div>
+        <button class="btn primary" id="pctBtn" type="button" style="width:100%;margin-top:14px">احسب النسبة</button>
+        <div class="tool-out" id="pctOut"></div>
+      </div>
+
+      <div class="card">
+        <h3>حلّال المعادلات</h3>
+        <p class="sub">معادلة على صورة <span class="math">a x + b = c</span> — أدخل الأعداد الثلاثة.</p>
+        <div class="row">
+          <div class="grow"><label class="lbl" for="eA">a (معامل x)</label>
+            <input type="number" id="eA" value="2" /></div>
+          <div class="grow"><label class="lbl" for="eB">b</label>
+            <input type="number" id="eB" value="3" /></div>
+          <div class="grow"><label class="lbl" for="eC">c (الناتج)</label>
+            <input type="number" id="eC" value="11" /></div>
+        </div>
+        <button class="btn primary" id="eqBtn" type="button" style="width:100%;margin-top:14px">حل المعادلة</button>
+        <div class="tool-out" id="eqOut"></div>
+      </div>
+
+      <div class="card">
+        <h3>جدول الضرب</h3>
+        <p class="sub">اختر العدد وشاهد جدوله من 1 إلى 12.</p>
+        <label class="lbl" for="mulSel">جدول العدد</label>
+        <select id="mulSel"></select>
+        <div class="mul-grid" id="mulGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== مؤقّت ===== -->
+  <section id="tab-timer" class="hidden">
+    <div class="card">
+      <h2>مؤقّت المذاكرة</h2>
+      <p class="sub">ركّز 25 دقيقة، ثم خذ استراحة 5 دقائق. كرّرها وستنجز واجبك بدون ملل.</p>
+      <div class="seg">
+        <button id="modeFocus" type="button" aria-pressed="true">تركيز 25 دقيقة</button>
+        <button id="modeBreak" type="button" aria-pressed="false">استراحة 5 دقائق</button>
+      </div>
+      <div class="timer-face">
+        <div class="timer-mode" id="timerMode">وقت التركيز</div>
+        <div class="timer-clock" id="timerClock">25:00</div>
+      </div>
+      <div class="bar"><i id="timerBar"></i></div>
+      <div class="timer-btns">
+        <button class="btn primary" id="timerToggle" type="button">ابدأ</button>
+        <button class="btn" id="timerReset" type="button">تصفير</button>
+      </div>
+      <p class="sub" style="text-align:center;margin:14px 0 0" id="timerCycles">جولات تركيز أنجزتها: 0</p>
+    </div>
+  </section>
+
+  <!-- ===== سجلي ===== -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <h2>سجل أسئلتي</h2>
+      <p class="sub">أسئلتك ونجومك محفوظة على هذا الجهاز فقط. اضغط أي سؤال لترجع له.</p>
+      <div id="historyList"></div>
+      <button class="btn small hidden" id="clearHistory" type="button">مسح السجل</button>
+    </div>
+  </section>
+
+  <footer>صُنع للمذاكرة خطوة بخطوة — المحاولة منك أولاً، والنجوم لك ★</footer>
+</div>
+<script>
+/*PURE-START*/
+function normalizeDigits(s){
+  return String(s||"")
+    .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
+    .replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);})
+    .replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/٪/g,"%")
+    .replace(/٬/g,"").replace(/٫/g,".");
+}
+function normalizeAr(s){
+  return normalizeDigits(s).replace(/[\u064B-\u0652]/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .toLowerCase().trim();
+}
+function fmt(n){
+  if(n===null||n===undefined||isNaN(n)) return "؟";
+  var r=Math.round(n*10000)/10000;
+  return String(r);
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function simplifyFrac(num,den){
+  if(den<0){num=-num;den=-den;}
+  var g=gcd(num,den);return {n:num/g,d:den/g};
+}
+function fracStr(f){return f.d===1?String(f.n):(f.n+"/"+f.d);}
+function parseAnswerValue(s){
+  s=normalizeDigits(s).trim().replace(/%/g,"").replace(/,/g,".");
+  var m=s.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)/);
+  if(m){var d=parseFloat(m[2]);return d===0?NaN:parseFloat(m[1])/d;}
+  m=s.match(/-?\d+(?:\.\d+)?/);
+  return m?parseFloat(m[0]):NaN;
+}
+
+/* ---------- الكسور ---------- */
+function fractionSteps(a,b,op,c,d){
+  if(b===0||d===0) return null;
+  var f1=simplifyFrac(a,b), f2=simplifyFrac(c,d), steps=[], res;
+  var lhs=a+"/"+b, rhs=c+"/"+d;
+  if(op==="+"||op==="-"){
+    var lcm=(b*d)/gcd(b,d);
+    var n1=a*(lcm/b), n2=c*(lcm/d);
+    steps.push("نوّحد المقامات: المضاعف المشترك الأصغر للمقامين "+b+" و"+d+" هو "+lcm+".");
+    steps.push("نحوّل الكسرين: "+lhs+" = "+n1+"/"+lcm+" ، و "+rhs+" = "+n2+"/"+lcm+".");
+    var rn=(op==="+")?n1+n2:n1-n2;
+    steps.push((op==="+"?"نجمع البسطين ونبقي المقام: ":"نطرح البسطين ونبقي المقام: ")+n1+(op==="+"?" + ":" - ")+n2+" = "+rn+" ، فالناتج "+rn+"/"+lcm+".");
+    res=simplifyFrac(rn,lcm);
+    if(res.n!==rn||res.d!==lcm) steps.push("نبسّط الناتج بقسمة البسط والمقام على "+gcd(rn,lcm)+" فيصبح "+fracStr(res)+".");
+  }else if(op==="*"){
+    steps.push("في ضرب الكسور نضرب البسط في البسط والمقام في المقام.");
+    steps.push(a+" × "+c+" = "+(a*c)+" للبسط، و "+b+" × "+d+" = "+(b*d)+" للمقام، فالناتج "+(a*c)+"/"+(b*d)+".");
+    res=simplifyFrac(a*c,b*d);
+    if(res.d!==b*d||res.n!==a*c) steps.push("نبسّط بقسمة البسط والمقام على "+gcd(a*c,b*d)+" فيصبح "+fracStr(res)+".");
+  }else{ /* قسمة */
+    if(c===0) return null;
+    steps.push("قسمة الكسور: نقلب الكسر الثاني ثم نضرب.");
+    steps.push(lhs+" ÷ "+rhs+" = "+lhs+" × "+d+"/"+c+".");
+    steps.push("نضرب البسطين والمقامين: "+(a*d)+"/"+(b*c)+".");
+    res=simplifyFrac(a*d,b*c);
+    if(res.d!==b*c||res.n!==a*d) steps.push("نبسّط بقسمة البسط والمقام على "+gcd(a*d,b*c)+" فيصبح "+fracStr(res)+".");
+  }
+  return {steps:steps, frac:res, value:res.n/res.d, answerText:fracStr(res)};
+}
+function solveFractionExpr(t){
+  var m=t.match(/(-?\d+)\s*\/\s*(\d+)\s*([+\-*\/])\s*(-?\d+)\s*\/\s*(\d+)/);
+  if(m){
+    var a=+m[1],b=+m[2],op=m[3],c=+m[4],d=+m[5];
+    var r=fractionSteps(a,b,op,c,d);
+    if(!r) return {kind:"error",title:"انتبه",hint:"المقام لا يكون صفراً أبداً.",steps:["في الكسر، المقام يخبرنا إلى كم جزء قسّمنا الواحد الصحيح، ولا يمكن أن يكون صفراً."],answer:"راجع المقامات وحاول مرة أخرى",answerValue:null};
+    var opAr={"+":"جمع","-":"طرح","*":"ضرب","/":"قسمة"}[op];
+    var hint=(op==="+"||op==="-")?"قبل الجمع أو الطرح لازم نوّحد المقامات. ما المضاعف المشترك الأصغر للمقامين "+b+" و"+d+"؟"
+      :(op==="*")?"في ضرب الكسور لا نحتاج توحيد مقامات: بسط × بسط، ومقام × مقام."
+      :"القسمة على كسر تعني الضرب في مقلوبه. ما مقلوب الكسر الثاني؟";
+    return {kind:"fraction",title:opAr+" الكسور",hint:hint,steps:r.steps,
+      answer:a+"/"+b+" "+({"+":"+","-":"-","*":"×","/":"÷"}[op])+" "+c+"/"+d+" = "+r.answerText,
+      answerValue:r.value, practice:makeFractionPractice(op)};
+  }
+  /* كسر × عدد صحيح أو العكس */
+  m=t.match(/(-?\d+)\s*\/\s*(\d+)\s*\*\s*(-?\d+)(?!\s*\/)/) || t.match(/(-?\d+)\s*\*\s*(-?\d+)\s*\/\s*(\d+)/);
+  if(m){
+    var whole,fn,fd;
+    if(t.indexOf("/")<t.indexOf("*")){fn=+m[1];fd=+m[2];whole=+m[3];}
+    else{whole=+m[1];fn=+m[2];fd=+m[3];}
+    var r2=fractionSteps(fn,fd,"*",whole,1);
+    return {kind:"fraction",title:"ضرب كسر في عدد",hint:"اكتب العدد الصحيح ككسر مقامه 1، ثم اضرب بسطاً في بسط ومقاماً في مقام.",
+      steps:["نكتب "+whole+" على صورة كسر: "+whole+"/1."].concat(r2.steps),
+      answer:fn+"/"+fd+" × "+whole+" = "+r2.answerText,answerValue:r2.value,practice:makeFractionPractice("*")};
+  }
+  /* تبسيط كسر وحده */
+  m=t.match(/^\s*(?:بسط|بسّط|اختصر)?\s*(-?\d+)\s*\/\s*(\d+)\s*$/);
+  if(m){
+    var n=+m[1],dn=+m[2];
+    if(dn===0) return null;
+    var s=simplifyFrac(n,dn),g=gcd(n,dn);
+    var steps=g===1?["القاسم المشترك الأكبر للبسط والمقام هو 1، فالكسر في أبسط صورة أصلاً."]
+      :["نجد القاسم المشترك الأكبر للعددين "+n+" و"+dn+" وهو "+g+".",
+        "نقسم البسط والمقام على "+g+": "+n+"÷"+g+" = "+s.n+" ، و "+dn+"÷"+g+" = "+s.d+"."];
+    return {kind:"fraction",title:"تبسيط كسر",hint:"ابحث عن أكبر عدد يقسم البسط والمقام معاً دون باقٍ.",
+      steps:steps,answer:n+"/"+dn+" = "+fracStr(s),answerValue:s.n/s.d,practice:makeFractionPractice("+")};
+  }
+  return null;
+}
+function makeFractionPractice(op){
+  var dens=[2,3,4,5,6,8];
+  var b=dens[Math.floor(Math.random()*dens.length)], d=dens[Math.floor(Math.random()*dens.length)];
+  var a=1+Math.floor(Math.random()*(b-1)), c=1+Math.floor(Math.random()*(d-1));
+  if(op==="-"&&a/b<c/d){var ta=a;a=c;c=ta;var tb=b;b=d;d=tb;}
+  var r=fractionSteps(a,b,op,c,d);
+  var sym={"+":"+","-":"-","*":"×","/":"÷"}[op];
+  return {q:"احسب: "+a+"/"+b+" "+sym+" "+c+"/"+d,answerValue:r.value,answerText:r.answerText,
+    explain:"الناتج "+r.answerText+" — "+r.steps[r.steps.length-1]};
+}
+
+/* ---------- النسب المئوية ---------- */
+function percentSteps(pct,of){
+  var val=pct/100*of;
+  return {value:val,steps:[
+    "النسبة المئوية تعني «من كل 100»، فـ "+fmt(pct)+"% = "+fmt(pct)+"/100 = "+fmt(pct/100)+".",
+    "نضرب النسبة في العدد: "+fmt(pct/100)+" × "+fmt(of)+" = "+fmt(val)+".",
+    "طريقة أخرى سريعة: ("+fmt(pct)+" × "+fmt(of)+") ÷ 100 = "+fmt(pct*of)+" ÷ 100 = "+fmt(val)+"."
+  ]};
+}
+function solvePercent(t){
+  var m=t.match(/(\d+(?:\.\d+)?)\s*%\s*(?:من)?\s*(\d+(?:\.\d+)?)/)
+       || t.match(/(\d+(?:\.\d+)?)\s*(?:بالمئه|بالمئة|في المئه|في المئة)\s*(?:من)?\s*(\d+(?:\.\d+)?)/);
+  if(m){
+    var pct=parseFloat(m[1]),of=parseFloat(m[2]),r=percentSteps(pct,of);
+    return {kind:"percent",title:"النسب المئوية",
+      hint:"حوّل النسبة إلى كسر مقامه 100 أولاً: "+fmt(pct)+"% = "+fmt(pct)+"/100، ثم اضرب في "+fmt(of)+".",
+      steps:r.steps,answer:fmt(pct)+"% من "+fmt(of)+" = "+fmt(r.value),answerValue:r.value,
+      practice:makePercentPractice()};
+  }
+  m=t.match(/(?:نسبه|نسبة)\s*(\d+(?:\.\d+)?)\s*(?:من|الى|إلى)\s*(\d+(?:\.\d+)?)/);
+  if(m){
+    var part=parseFloat(m[1]),whole=parseFloat(m[2]);
+    if(whole===0) return null;
+    var v=part/whole*100;
+    return {kind:"percent",title:"إيجاد النسبة المئوية",
+      hint:"النسبة = (الجزء ÷ الكل) × 100.",
+      steps:["الجزء هو "+fmt(part)+" والكل هو "+fmt(whole)+".",
+             "نقسم الجزء على الكل: "+fmt(part)+" ÷ "+fmt(whole)+" = "+fmt(part/whole)+".",
+             "نضرب في 100 لنحوّلها إلى نسبة مئوية: "+fmt(part/whole)+" × 100 = "+fmt(v)+"%."],
+      answer:fmt(part)+" من "+fmt(whole)+" تساوي "+fmt(v)+"%",answerValue:v,practice:makePercentPractice()};
+  }
+  return null;
+}
+function makePercentPractice(){
+  var pcts=[10,20,25,30,40,50,15,75];
+  var pct=pcts[Math.floor(Math.random()*pcts.length)];
+  var of=[40,60,80,100,120,200,300,400][Math.floor(Math.random()*8)];
+  var r=percentSteps(pct,of);
+  return {q:"احسب: "+pct+"% من "+of,answerValue:r.value,answerText:fmt(r.value),
+    explain:pct+"% = "+fmt(pct/100)+"، و "+fmt(pct/100)+" × "+of+" = "+fmt(r.value)+"."};
+}
+
+/* ---------- المعادلات الخطية ---------- */
+function equationSteps(a,b,c){
+  if(a===0) return null;
+  var steps=[],rhs=c;
+  steps.push("هدفنا أن يبقى المجهول x وحده في طرف. ما نفعله في طرف نفعله في الطرف الآخر.");
+  if(b!==0){
+    rhs=c-b;
+    steps.push(b>0?("نطرح "+fmt(b)+" من الطرفين للتخلص منها بجانب x: "+fmt(a)+"x = "+fmt(c)+" - "+fmt(b)+" = "+fmt(rhs)+".")
+                  :("نضيف "+fmt(-b)+" إلى الطرفين للتخلص منها بجانب x: "+fmt(a)+"x = "+fmt(c)+" + "+fmt(-b)+" = "+fmt(rhs)+"."));
+  }
+  var x=rhs/a;
+  if(a!==1) steps.push("نقسم الطرفين على معامل x وهو "+fmt(a)+": x = "+fmt(rhs)+" ÷ "+fmt(a)+" = "+fmt(x)+".");
+  steps.push("نتحقق بالتعويض: "+fmt(a)+" × "+fmt(x)+(b!==0?(" "+(b>0?"+":"-")+" "+fmt(Math.abs(b))):"")+" = "+fmt(a*x+b)+" وهو الطرف الأيمن فعلاً.");
+  return {x:x,steps:steps};
+}
+function solveEquation(t){
+  var compact=t.replace(/\s+/g,"");
+  var m=compact.match(/(-?\d*\.?\d*)[xXس]([+\-]\d+(?:\.\d+)?)?=(-?\d+(?:\.\d+)?)/);
+  if(!m) return null;
+  var aStr=m[1], a=(aStr===""||aStr==="+")?1:(aStr==="-"?-1:parseFloat(aStr));
+  var b=m[2]?parseFloat(m[2]):0, c=parseFloat(m[3]);
+  var r=equationSteps(a,b,c);
+  if(!r) return null;
+  return {kind:"equation",title:"معادلة خطية",
+    hint:"فكّر بالعمليات العكسية: تخلّص أولاً من العدد بجانب x، ثم من العدد المضروب فيها.",
+    steps:r.steps,answer:"x = "+fmt(r.x),answerValue:r.x,practice:makeEquationPractice()};
+}
+function makeEquationPractice(){
+  var a=2+Math.floor(Math.random()*8), x=2+Math.floor(Math.random()*11), b=1+Math.floor(Math.random()*15);
+  var c=a*x+b;
+  return {q:"حل المعادلة: "+a+"x + "+b+" = "+c+"  (كم قيمة x؟)",answerValue:x,answerText:"x = "+x,
+    explain:"نطرح "+b+" من الطرفين: "+a+"x = "+(c-b)+"، ثم نقسم على "+a+" فيكون x = "+x+"."};
+}
+
+/* ---------- العمليات الحسابية ---------- */
+function evalExpr(src){
+  var tokens=[],i=0;
+  while(i<src.length){
+    var ch=src[i];
+    if(ch===" "){i++;continue;}
+    if(/[0-9.]/.test(ch)){var num="";while(i<src.length&&/[0-9.]/.test(src[i]))num+=src[i++];tokens.push({t:"n",v:parseFloat(num)});continue;}
+    if("+-*/()".indexOf(ch)>=0){tokens.push({t:ch});i++;continue;}
+    return null;
+  }
+  var pos=0;
+  function peek(){return tokens[pos];}
+  function parseExpr(){
+    var v=parseTerm();if(v===null)return null;
+    while(peek()&&(peek().t==="+"||peek().t==="-")){var op=tokens[pos++].t;var r=parseTerm();if(r===null)return null;v=(op==="+")?v+r:v-r;}
+    return v;
+  }
+  function parseTerm(){
+    var v=parseFactor();if(v===null)return null;
+    while(peek()&&(peek().t==="*"||peek().t==="/")){
+      var op=tokens[pos++].t;var r=parseFactor();if(r===null)return null;
+      if(op==="/"){if(r===0)return null;v=v/r;}else v=v*r;
+    }
+    return v;
+  }
+  function parseFactor(){
+    var tk=peek();if(!tk)return null;
+    if(tk.t==="-"){pos++;var v=parseFactor();return v===null?null:-v;}
+    if(tk.t==="+"){pos++;return parseFactor();}
+    if(tk.t==="("){pos++;var e=parseExpr();if(e===null||!peek()||peek().t!==")")return null;pos++;return e;}
+    if(tk.t==="n"){pos++;return tk.v;}
+    return null;
+  }
+  var val=parseExpr();
+  if(val===null||pos!==tokens.length) return null;
+  return val;
+}
+function solveArithmetic(t){
+  var m=t.match(/-?\d+(?:\.\d+)?(?:\s*[+\-*\/]\s*-?\d+(?:\.\d+)?)+/);
+  if(!m) return null;
+  var expr=m[0].trim();
+  /* قسمة بسيطة بصورة كسر وحيد عولجت قبلنا؛ هنا نتأكد أن فيها عملية حقيقية */
+  var val=evalExpr(expr);
+  if(val===null) return null;
+  var single=expr.match(/^(-?\d+(?:\.\d+)?)\s*([+\-*\/])\s*(-?\d+(?:\.\d+)?)$/);
+  var steps=[],hint,title="عملية حسابية",mainOp=null;
+  var pretty=expr.replace(/\*/g,"×").replace(/\//g,"÷");
+  if(single){
+    var x=parseFloat(single[1]),op=single[2],y=parseFloat(single[3]);mainOp=op;
+    if(op==="+"){title="الجمع";hint="اجمع الآحاد مع الآحاد والعشرات مع العشرات، وانتبه للترحيل إذا زاد المجموع عن 9.";
+      steps=["نرتّب العددين بحسب المنازل: آحاد تحت آحاد وعشرات تحت عشرات.",
+             "نجمع من اليمين (الآحاد أولاً) ونرحّل للمنزلة التالية عند الحاجة.",
+             fmt(x)+" + "+fmt(y)+" = "+fmt(val)+"."];}
+    else if(op==="-"){title="الطرح";hint="اطرح من الآحاد أولاً، وإذا كان الرقم العلوي أصغر استلف من المنزلة التي بجانبه.";
+      steps=["نطرح من اليمين: الآحاد ثم العشرات وهكذا.",
+             "إذا كان الرقم العلوي أصغر من السفلي نستلف 1 من المنزلة المجاورة (يساوي 10 في هذه المنزلة).",
+             fmt(x)+" - "+fmt(y)+" = "+fmt(val)+"."];}
+    else if(op==="*"){title="الضرب";hint="الضرب جمع متكرر: "+fmt(x)+" × "+fmt(y)+" تعني جمع "+fmt(x)+" عدد "+fmt(y)+" من المرات.";
+      steps=["الضرب يعني تكرار الجمع: "+fmt(x)+" مكررة "+fmt(y)+" مرة.",
+             (y<=10&&y>0?("نتأكد بالجمع المتكرر أو من جدول ضرب "+fmt(x)+"."):"نضرب الآحاد ثم العشرات ونجمع النواتج الجزئية."),
+             fmt(x)+" × "+fmt(y)+" = "+fmt(val)+"."];}
+    else{title="القسمة";hint="القسمة توزيع بالتساوي، وهي عكس الضرب: ابحث عن عدد إذا ضربته في "+fmt(y)+" أعطاك "+fmt(x)+".";
+      steps=["نسأل: كم مرة يتكرر "+fmt(y)+" داخل "+fmt(x)+"؟",
+             "نتحقق بالضرب لأن القسمة عكسه.",
+             fmt(x)+" ÷ "+fmt(y)+" = "+fmt(val)+" ، لأن "+fmt(val)+" × "+fmt(y)+" = "+fmt(x)+"."];}
+  }else{
+    title="ترتيب العمليات";
+    hint="تذكّر الأولوية: الأقواس أولاً، ثم الضرب والقسمة، ثم الجمع والطرح.";
+    steps=["نبدأ بما داخل الأقواس إن وجدت.",
+           "ثم نحسب الضرب والقسمة من اليمين إلى اليسار بحسب ترتيب ظهورها.",
+           "أخيراً نحسب الجمع والطرح.",
+           pretty+" = "+fmt(val)+"."];
+    var ops=expr.match(/[+\-*\/]/g);mainOp=ops?ops[0]:"+";
+  }
+  return {kind:"arithmetic",title:title,hint:hint,steps:steps,
+    answer:pretty+" = "+fmt(val),answerValue:val,practice:makeArithmeticPractice(mainOp||"+")};
+}
+function makeArithmeticPractice(op){
+  var x,y,ans,sym={"+":"+","-":"-","*":"×","/":"÷"}[op];
+  if(op==="+"){x=13+Math.floor(Math.random()*70);y=9+Math.floor(Math.random()*60);ans=x+y;}
+  else if(op==="-"){x=30+Math.floor(Math.random()*70);y=5+Math.floor(Math.random()*(x-10));ans=x-y;}
+  else if(op==="*"){x=3+Math.floor(Math.random()*9);y=3+Math.floor(Math.random()*9);ans=x*y;}
+  else{y=3+Math.floor(Math.random()*9);ans=3+Math.floor(Math.random()*12);x=y*ans;}
+  return {q:"احسب: "+x+" "+sym+" "+y,answerValue:ans,answerText:String(ans),
+    explain:x+" "+sym+" "+y+" = "+ans+"."};
+}
+
+/* ---------- المسائل الكلامية ---------- */
+function solveWordProblem(t,subject){
+  var nums=(t.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(nums.length<2) return null;
+  var ar=normalizeAr(t);
+  var hasAr=/[\u0600-\u06FF]/.test(t);
+  if(!hasAr) return null;
+  var op=null,why="";
+  function has(words){return words.some(function(w){return ar.indexOf(normalizeAr(w))>=0;});}
+  if(has(["وزع","وزّع","قسم","قسّم","بالتساوي","نصيب كل","يتقاسم","تقاسم"])){op="/";why="كلمة التوزيع بالتساوي تعني أننا نقسم.";}
+  else if(has(["في كل","كل واحد","كل طالب","كل علبة","كل صندوق","صفوف","مجموعات","أضعاف","مرات","ثمن الواحد","سعر الواحد","لكل"])){op="*";why="تكرار كمية ثابتة في كل مجموعة يعني أننا نضرب.";}
+  else if(has(["بقي","تبقى","نقص","خسر","أنفق","صرف","أعطى","باع","الفرق","أقل من","فقد","أكل منها","أخذ منها"])){op="-";why="الكلام عن الباقي أو النقص يعني أننا نطرح.";}
+  else if(has(["مجموع","معا","معاً","زاد","أضاف","اشترى","جمع","كلهم","إجمالي","المجموع"])){op="+";why="الكلام عن الجمع والضم يعني أننا نجمع.";}
+  if(!op){
+    if(subject!=="math") return null;
+    return null;
+  }
+  var x=nums[0],y=nums[1],val,steps=[why];
+  if(op==="/"){
+    if(y===0) return null;
+    val=x/y;
+    steps.push("نقسم الكمية الكلية "+fmt(x)+" على عدد المجموعات "+fmt(y)+".");
+    steps.push(fmt(x)+" ÷ "+fmt(y)+" = "+fmt(val)+".");
+  }else if(op==="*"){
+    val=x*y;
+    steps.push("نضرب عدد المجموعات في كمية كل مجموعة: "+fmt(x)+" × "+fmt(y)+".");
+    steps.push(fmt(x)+" × "+fmt(y)+" = "+fmt(val)+".");
+  }else if(op==="-"){
+    val=x-y;
+    steps.push("نبدأ بالكمية الأصلية "+fmt(x)+" ونطرح منها "+fmt(y)+".");
+    steps.push(fmt(x)+" - "+fmt(y)+" = "+fmt(val)+".");
+  }else{
+    val=x+y;
+    steps.push("نجمع الكميتين: "+fmt(x)+" + "+fmt(y)+".");
+    steps.push(fmt(x)+" + "+fmt(y)+" = "+fmt(val)+".");
+  }
+  steps.push("راجع المعنى: هل الناتج "+fmt(val)+" منطقي مقارنة بالأعداد في السؤال؟");
+  var titles={"+":"مسألة جمع","-":"مسألة طرح","*":"مسألة ضرب","/":"مسألة قسمة"};
+  return {kind:"word",title:titles[op],
+    hint:"حدّد الكلمات المفتاحية في السؤال: هل نتكلم عن مجموع، أم باقٍ، أم تكرار في كل مجموعة، أم توزيع بالتساوي؟",
+    steps:steps,answer:"الناتج = "+fmt(val),answerValue:val,practice:makeWordPractice(op)};
+}
+function makeWordPractice(op){
+  var x,y,ans,q;
+  if(op==="/"){y=3+Math.floor(Math.random()*7);ans=3+Math.floor(Math.random()*10);x=y*ans;
+    q="وزّع معلم "+x+" قلماً على "+y+" طلاب بالتساوي. كم قلماً أخذ كل طالب؟";}
+  else if(op==="*"){x=3+Math.floor(Math.random()*8);y=4+Math.floor(Math.random()*9);ans=x*y;
+    q="عند سارة "+x+" علب، في كل علبة "+y+" ألوان. كم لوناً عندها كلها؟";}
+  else if(op==="-"){x=25+Math.floor(Math.random()*60);y=4+Math.floor(Math.random()*20);ans=x-y;
+    q="مع خالد "+x+" ريالاً، أنفق منها "+y+" ريالاً. كم بقي معه؟";}
+  else{x=14+Math.floor(Math.random()*60);y=9+Math.floor(Math.random()*50);ans=x+y;
+    q="في مكتبة المدرسة "+x+" كتاب قصص و"+y+" كتاب علوم. ما مجموع الكتب؟";}
+  return {q:q,answerValue:ans,answerText:String(ans),explain:"الناتج "+ans+". حدّد العملية من الكلمات المفتاحية ثم احسب."};
+}
+
+/* ---------- دروس المواد الأخرى ---------- */
+var TOPICS=[
+ {subject:"science",keys:["تمثيل ضوئي","بناء ضوئي","التمثيل الضوئي","يصنع النبات","غذاء النبات","كلوروفيل"],
+  title:"التمثيل الضوئي",
+  hint:"فكّر: ماذا يحتاج النبات من حوله ليصنع غذاءه؟ الضوء أحدها… ما الباقي؟",
+  steps:["التمثيل الضوئي هو طريقة النبات في صنع غذائه بنفسه داخل الأوراق الخضراء.",
+         "يحتاج النبات ثلاثة أشياء: ضوء الشمس، والماء من الجذور، وثاني أكسيد الكربون من الهواء.",
+         "المادة الخضراء في الورقة (الكلوروفيل) تمتص ضوء الشمس وتستخدم طاقته.",
+         "النتيجة: يصنع النبات سكر الجلوكوز غذاءً له، ويطلق غاز الأكسجين في الهواء."],
+  answer:"النبات يستخدم ضوء الشمس والماء وثاني أكسيد الكربون ليصنع الجلوكوز ويطلق الأكسجين.",
+  check:["ضوء","ماء","اكسجين","جلوكوز","ثاني اكسيد"],
+  practice:{q:"ما الغاز الذي يطلقه النبات أثناء التمثيل الضوئي؟",options:["الأكسجين","النيتروجين","الهيدروجين"],correct:0,
+    explain:"النبات يطلق الأكسجين، ولهذا هو مهم لتنفسنا."}},
+ {subject:"science",keys:["دورة الماء","دوره الماء","تبخر","تكاثف","هطول","كيف يتكون المطر","المطر"],
+  title:"دورة الماء في الطبيعة",
+  hint:"الماء لا يختفي… يتغير مكانه وحالته. ما أول خطوة تحدث عندما تسخّن الشمس ماء البحر؟",
+  steps:["التبخر: تسخّن الشمس الماء في البحار والأنهار فيتحول إلى بخار يصعد إلى السماء.",
+         "التكاثف: يبرد البخار في الأعلى ويتحول إلى قطرات صغيرة تكوّن السحب.",
+         "الهطول: عندما تثقل القطرات تسقط مطراً أو ثلجاً.",
+         "التجمع: يتجمع الماء في الأنهار والبحار والمياه الجوفية، ثم تبدأ الدورة من جديد."],
+  answer:"تبخر ثم تكاثف ثم هطول ثم تجمع، وتتكرر الدورة باستمرار.",
+  check:["تبخر","تكاثف","هطول","سحب"],
+  practice:{q:"تحوّل بخار الماء إلى قطرات صغيرة في السحب يسمى:",options:["التبخر","التكاثف","الهطول"],correct:1,
+    explain:"التكاثف هو عكس التبخر: من غاز إلى سائل."}},
+ {subject:"science",keys:["جاذبية","جاذبيه","يسقط","سقوط","الوزن والكتلة","كتلة","وزن"],
+  title:"الجاذبية",
+  hint:"لماذا تسقط الأشياء نحو الأرض دائماً ولا تطير للأعلى؟",
+  steps:["الجاذبية قوة تجذب الأجسام نحو بعضها، والأرض كبيرة جداً فتجذب كل شيء نحو مركزها.",
+         "كلما زادت كتلة الجسم زادت قوة جذبه، ولهذا جاذبية القمر أضعف من جاذبية الأرض.",
+         "الكتلة هي مقدار المادة في الجسم وتقاس بالكيلوجرام، ولا تتغير بتغير المكان.",
+         "الوزن هو قوة جذب الأرض للجسم، فيتغير على القمر بينما تبقى الكتلة نفسها."],
+  answer:"الجاذبية تجذب الأجسام نحو مركز الأرض؛ الكتلة ثابتة والوزن يتغير بتغير الجاذبية.",
+  check:["تجذب","مركز","كتلة","وزن","قوة"],
+  practice:{q:"إذا سافرت إلى القمر، ماذا يحدث لوزنك؟",options:["يزيد","يقل لأن جاذبية القمر أضعف","يبقى نفسه تماماً"],correct:1,
+    explain:"كتلتك ثابتة، لكن وزنك يقل لأن جاذبية القمر أضعف."}},
+ {subject:"science",keys:["حالات المادة","صلب","سائل","غاز","انصهار","تجمد"],
+  title:"حالات المادة",
+  hint:"الماء نفسه يكون ثلجاً وماءً وبخاراً. ما الذي يتغير بين الحالات؟",
+  steps:["المادة ثلاث حالات: صلبة لها شكل وحجم ثابتان مثل الثلج.",
+         "سائلة لها حجم ثابت لكن شكلها يأخذ شكل الإناء مثل الماء.",
+         "غازية ليس لها شكل ولا حجم ثابتان وتنتشر في المكان مثل بخار الماء.",
+         "الحرارة تغيّر الحالة: الانصهار من صلب إلى سائل، والتبخر من سائل إلى غاز، والتجمد عكس الانصهار."],
+  answer:"صلب وسائل وغاز، وتتحول المادة بينها بالتسخين والتبريد.",
+  check:["صلب","سائل","غاز","حرارة"],
+  practice:{q:"تحوّل الثلج إلى ماء سائل يسمى:",options:["تجمد","انصهار","تبخر"],correct:1,
+    explain:"الانصهار: من الحالة الصلبة إلى السائلة بالحرارة."}},
+ {subject:"science",keys:["كهرباء","دائرة كهربائية","موصل","عازل","بطارية","مصباح"],
+  title:"الكهرباء والدائرة الكهربائية",
+  hint:"ليضيء المصباح نحتاج طريقاً مغلقاً يمشي فيه التيار. ماذا يحدث لو قطعنا السلك؟",
+  steps:["الدائرة الكهربائية طريق مغلق يسري فيه التيار من البطارية إلى المصباح ثم يعود.",
+         "تحتاج الدائرة إلى: مصدر طاقة (بطارية)، وأسلاك موصلة، ومصباح أو جهاز، ومفتاح للتحكم.",
+         "الموصلات تسمح بمرور الكهرباء مثل النحاس والحديد.",
+         "العوازل تمنع مرورها مثل البلاستيك والخشب والمطاط، ولهذا تُغطى الأسلاك بالبلاستيك."],
+  answer:"الدائرة المغلقة تسمح بسريان التيار؛ المعادن موصلة والبلاستيك عازل.",
+  check:["مغلق","تيار","موصل","عازل","بطارية"],
+  practice:{q:"أي مادة تعتبر عازلاً للكهرباء؟",options:["النحاس","الحديد","البلاستيك"],correct:2,
+    explain:"البلاستيك عازل، ولهذا يغطي الأسلاك لحمايتنا."}},
+
+ {subject:"arabic",keys:["فاعل","مفعول","اعراب","إعراب"],
+  title:"الفاعل والمفعول به",
+  hint:"اسأل عن الفعل: مَن الذي فعل؟ هذا الفاعل. وماذا فعل؟ أو بمن وقع الفعل؟ هذا المفعول به.",
+  steps:["الفاعل هو من قام بالفعل، ويكون مرفوعاً وعلامة رفعه الضمة غالباً.",
+         "المفعول به هو من وقع عليه الفعل، ويكون منصوباً وعلامة نصبه الفتحة غالباً.",
+         "مثال: كتبَ الطالبُ الدرسَ. مَن كتب؟ الطالبُ (فاعل). ماذا كتب؟ الدرسَ (مفعول به).",
+         "طريقة سريعة: ابدأ بالفعل، ثم اسأل «مَن؟» للفاعل و«ماذا؟» للمفعول به."],
+  answer:"الفاعل مرفوع وهو من فعل، والمفعول به منصوب وهو من وقع عليه الفعل.",
+  check:["مرفوع","منصوب","قام بالفعل","وقع عليه"],
+  practice:{q:"في جملة «شربَ الولدُ الماءَ» ما المفعول به؟",options:["الولدُ","الماءَ","شربَ"],correct:1,
+    explain:"ماذا شرب الولد؟ الماءَ، فهو المفعول به المنصوب."}},
+ {subject:"arabic",keys:["املاء","إملاء","همزة","تاء مربوطة","الف لينة","ألف لينة"],
+  title:"قواعد إملائية مهمة",
+  hint:"جرّب الوقوف على الكلمة: التاء المربوطة تُنطق هاء عند الوقف، مثل «مدرسةْ».",
+  steps:["التاء المربوطة (ة) تُنطق هاءً عند الوقف وتاءً عند الوصل: مدرسة، شجرة، مكتبة.",
+         "التاء المفتوحة (ت) تُنطق تاءً دائماً: بيت، بنت، كتبتُ.",
+         "همزة القطع تُنطق وتُكتب دائماً: أكلَ، إنَّ، أستاذ. وهمزة الوصل تُنطق في أول الكلام فقط: اكتبْ، المدرسة.",
+         "الألف اللينة في آخر الكلمة تُكتب ألفاً (عصا) أو ياءً (فتى) بحسب أصلها."],
+  answer:"التاء المربوطة تُنطق هاء عند الوقف، وهمزة القطع تُكتب دائماً بخلاف همزة الوصل.",
+  check:["هاء","الوقف","قطع","وصل"],
+  practice:{q:"أي كلمة تنتهي بتاء مربوطة؟",options:["بيت","مدرسة","بنت"],correct:1,
+    explain:"«مدرسة» تُنطق عند الوقف «مدرسهْ»، فتاؤها مربوطة."}},
+ {subject:"arabic",keys:["مبتدا","مبتدأ","خبر","جملة اسمية"],
+  title:"المبتدأ والخبر",
+  hint:"الجملة الاسمية تبدأ باسم. هذا الاسم هو المبتدأ، فما الذي يخبرنا عنه؟",
+  steps:["الجملة الاسمية تبدأ باسم يسمى المبتدأ، وهو مرفوع دائماً.",
+         "الخبر هو ما يخبرنا عن المبتدأ ويتمم المعنى، وهو مرفوع أيضاً.",
+         "مثال: العلمُ نافعٌ. العلمُ: مبتدأ مرفوع، نافعٌ: خبر مرفوع.",
+         "اسأل: ما به المبتدأ؟ أو كيف هو؟ وستجد الخبر."],
+  answer:"المبتدأ اسم مرفوع تبدأ به الجملة، والخبر مرفوع يتمم معناه.",
+  check:["مرفوع","يتمم","اسم"],
+  practice:{q:"في جملة «الجوُّ جميلٌ» ما الخبر؟",options:["الجوُّ","جميلٌ","لا يوجد خبر"],correct:1,
+    explain:"«جميلٌ» أخبرنا عن الجو، فهو الخبر."}},
+
+ {subject:"english",keys:["زمن","مضارع","ماضي","present","past","tense","verb","افعال","أفعال"],
+  title:"الأزمنة في الإنجليزية (Present & Past)",
+  hint:"ابحث عن كلمات دالة: every day تعني عادة متكررة، و yesterday تعني حدثاً انتهى.",
+  steps:["المضارع البسيط (Present Simple) للعادات والحقائق: I play every day.",
+         "مع he / she / it نضيف s للفعل: She plays every day.",
+         "الماضي البسيط (Past Simple) لحدث انتهى: نضيف ed غالباً: play → played، و watch → watched.",
+         "أفعال شاذة تحفظ كما هي: go → went، و see → saw، و eat → ate."],
+  answer:"Present للعادات (ونضيف s مع he/she/it)، و Past لما انتهى (ed أو فعل شاذ).",
+  check:["s","ed","عادة","ماضي","present","past"],
+  practice:{q:"اختر الصحيح: She ___ to school every day.",options:["go","goes","going"],correct:1,
+    explain:"مع she في المضارع البسيط نضيف s أو es: goes."}},
+ {subject:"english",keys:["مفردات","معنى كلمة","vocabulary","ترجمة","كلمات انجليزية","كلمات إنجليزية"],
+  title:"مفردات إنجليزية مفيدة",
+  hint:"احفظ الكلمة داخل جملة قصيرة، لا وحدها. جرّب أن تصنع جملة بكل كلمة جديدة.",
+  steps:["كلمات يومية: brave = شجاع، kind = لطيف، fast = سريع، careful = حذر / منتبه.",
+         "في المدرسة: homework = واجب، lesson = درس، question = سؤال، answer = إجابة.",
+         "أفعال مهمة: learn = يتعلم، practice = يتدرب، remember = يتذكر، understand = يفهم.",
+         "طريقة الحفظ: اكتب الكلمة ومعناها، ثم جملة من عندك، وراجعها بعد يوم ثم بعد أسبوع."],
+  answer:"احفظ الكلمة مع معناها وجملة مثال، وراجعها على فترات.",
+  check:["جملة","معنى","مراجعة"],
+  practice:{q:"ما معنى كلمة brave؟",options:["سريع","شجاع","لطيف"],correct:1,
+    explain:"brave تعني شجاع. مثال: He is brave."}},
+ {subject:"english",keys:["جمع","ضمير","plural","pronoun","ضمائر"],
+  title:"الجمع والضمائر في الإنجليزية",
+  hint:"أغلب الكلمات تجمع بإضافة s، لكن انتبه للكلمات التي تنتهي بـ s أو x أو ch.",
+  steps:["الجمع غالباً بإضافة s: book → books، و pen → pens.",
+         "إذا انتهت الكلمة بـ s أو x أو ch أو sh نضيف es: box → boxes، و watch → watches.",
+         "جمع شاذ يحفظ: child → children، و man → men، و tooth → teeth.",
+         "الضمائر: I أنا، you أنت، he هو، she هي، it لغير العاقل، we نحن، they هم."],
+  answer:"الجمع بـ s أو es غالباً، وبعض الكلمات جمعها شاذ يحفظ.",
+  check:["s","es","شاذ"],
+  practice:{q:"ما جمع كلمة box؟",options:["boxs","boxes","box"],correct:1,
+    explain:"تنتهي بـ x فنضيف es: boxes."}},
+
+ {subject:"social",keys:["السعودية","المملكة","عاصمة","الرياض","مناطق المملكة"],
+  title:"المملكة العربية السعودية",
+  hint:"ابدأ بالعاصمة، ثم فكّر في موقع المملكة بين بحرين.",
+  steps:["عاصمة المملكة العربية السعودية هي الرياض، وتقع في منطقة نجد وسط البلاد.",
+         "تطل المملكة على البحر الأحمر غرباً والخليج العربي شرقاً.",
+         "العملة هي الريال السعودي، واللغة الرسمية هي العربية.",
+         "من مدنها الكبيرة: جدة ومكة المكرمة والمدينة المنورة والدمام، وفيها الحرمان الشريفان."],
+  answer:"العاصمة الرياض، وتطل على البحر الأحمر والخليج العربي، وعملتها الريال.",
+  check:["الرياض","البحر الاحمر","الخليج","ريال"],
+  practice:{q:"ما عاصمة المملكة العربية السعودية؟",options:["جدة","الرياض","الدمام"],correct:1,
+    explain:"الرياض هي العاصمة وأكبر مدن المملكة."}},
+ {subject:"social",keys:["خريطة","اتجاهات","شمال","جنوب","بوصلة","مفتاح الخريطة","مقياس رسم"],
+  title:"قراءة الخريطة والاتجاهات",
+  hint:"قبل قراءة أي خريطة ابحث عن سهم الشمال ومفتاح الرموز.",
+  steps:["الخريطة رسم مصغر لسطح الأرض أو جزء منه، ولها عناصر أساسية.",
+         "العنوان يخبرنا موضوع الخريطة، ومفتاح الخريطة يشرح معنى الرموز والألوان.",
+         "مقياس الرسم يوضح العلاقة بين المسافة على الخريطة والمسافة الحقيقية.",
+         "الاتجاهات الأصلية أربعة: الشمال والجنوب والشرق والغرب، وتحدد بالبوصلة وسهم الشمال."],
+  answer:"عناصر الخريطة: العنوان والمفتاح ومقياس الرسم واتجاه الشمال.",
+  check:["مفتاح","مقياس","شمال","عنوان"],
+  practice:{q:"الأداة التي نحدد بها الاتجاهات هي:",options:["المسطرة","البوصلة","الميزان"],correct:1,
+    explain:"البوصلة تشير إبرتها دائماً إلى الشمال."}},
+ {subject:"social",keys:["مناخ","طقس","فصول السنة","حرارة","امطار","أمطار"],
+  title:"الطقس والمناخ",
+  hint:"الطقس يتغير كل يوم، أما المناخ فهو صورة الطقس عبر سنوات طويلة.",
+  steps:["الطقس هو حالة الجو في مكان ما خلال وقت قصير: حرارة ورياح وأمطار اليوم.",
+         "المناخ هو متوسط حالة الطقس في منطقة ما عبر سنوات طويلة.",
+         "يتأثر المناخ بالموقع من خط الاستواء، والارتفاع عن سطح البحر، والقرب من البحار.",
+         "فصول السنة الأربعة سببها ميل محور الأرض أثناء دورانها حول الشمس."],
+  answer:"الطقس قصير المدى والمناخ متوسط سنوات طويلة، والفصول بسبب ميل محور الأرض.",
+  check:["طقس","مناخ","سنوات","محور"],
+  practice:{q:"أي عبارة تصف المناخ؟",options:["مطر اليوم غزير","صيف منطقتنا حار عادة","الجو غائم الآن"],correct:1,
+    explain:"المناخ وصف عام يتكرر عبر السنوات."}}
+];
+
+var FALLBACKS={
+ math:{title:"خطة حل مسألة رياضيات",
+   hint:"اكتب الأعداد المعطاة والمطلوب، ثم اسأل: ما العملية التي تربطهما؟",
+   steps:["اقرأ السؤال ببطء وحدّد: ما المعطيات؟ وما المطلوب؟",
+          "ابحث عن كلمات مفتاحية: مجموع (جمع)، بقي (طرح)، في كل (ضرب)، وزّع بالتساوي (قسمة).",
+          "اكتب العملية بالأعداد ثم احسب خطوة خطوة.",
+          "جرّب كتابة سؤالك بصورة عملية مباشرة مثل 24 ÷ 6 أو 1/2 + 1/4 أو 15% من 200 أو 2x + 3 = 11 وسأشرحه كاملاً."],
+   answer:"حدّد المعطيات والمطلوب والكلمة المفتاحية، ثم اختر العملية."},
+ science:{title:"كيف تجيب عن سؤال علوم؟",
+   hint:"جرّب كلمة مفتاحية من الدرس مثل: التمثيل الضوئي، دورة الماء، الجاذبية، حالات المادة، الكهرباء.",
+   steps:["حدّد موضوع الدرس من كلمات السؤال.",
+          "تذكّر التعريف أولاً، ثم الأسباب، ثم النتائج أو الأمثلة.",
+          "اكتب إجابتك في نقاط مرتبة: تعريف، شرح، مثال.",
+          "اكتب كلمة الموضوع وحدها هنا وسأعرض لك درساً مختصراً عنه."],
+   answer:"تعريف ثم أسباب ثم مثال، وجرّب كلمة مفتاحية من الدرس."},
+ arabic:{title:"كيف تجيب عن سؤال عربي؟",
+   hint:"جرّب كلمة مفتاحية مثل: فاعل، مفعول به، إملاء، همزة، مبتدأ وخبر.",
+   steps:["في الإعراب ابدأ بالفعل: مَن فعل؟ (فاعل) وماذا فعل؟ (مفعول به).",
+          "تذكّر العلامات: الرفع بالضمة والنصب بالفتحة غالباً.",
+          "في الإملاء جرّب الوقوف على الكلمة لتمييز التاء المربوطة.",
+          "اكتب اسم الدرس هنا وسأعرض لك شرحاً مختصراً مع تدريب."],
+   answer:"ابدأ بالفعل واسأل مَن وماذا، وتذكّر علامات الإعراب."},
+ english:{title:"كيف تذاكر الإنجليزية؟",
+   hint:"جرّب كلمة مثل: أزمنة، مفردات، جمع، ضمائر — أو اكتب present / past.",
+   steps:["ابحث عن كلمات دالة على الزمن: every day للمضارع، و yesterday للماضي.",
+          "تذكّر إضافة s مع he / she / it في المضارع البسيط.",
+          "احفظ المفردات داخل جمل قصيرة من صنعك.",
+          "اكتب اسم الدرس هنا وسأعرض لك شرحاً مختصراً مع تدريب."],
+   answer:"الكلمات الدالة تحدد الزمن، والمفردات تحفظ داخل جمل."},
+ social:{title:"كيف تجيب عن سؤال اجتماعيات؟",
+   hint:"جرّب كلمة مفتاحية مثل: السعودية، خريطة، اتجاهات، مناخ.",
+   steps:["حدّد هل السؤال عن مكان أو حدث أو مفهوم.",
+          "في أسئلة الخريطة ابدأ بالعنوان والمفتاح وسهم الشمال.",
+          "اربط المعلومة بمثال قريب منك لتثبت في ذاكرتك.",
+          "اكتب كلمة الموضوع هنا وسأعرض لك درساً مختصراً عنه."],
+   answer:"حدّد نوع السؤال واربط المعلومة بمثال، وجرّب كلمة مفتاحية."}
+};
+
+function solveTopic(t,subject){
+  var ar=normalizeAr(t);
+  var ordered=TOPICS.filter(function(x){return x.subject===subject;})
+    .concat(TOPICS.filter(function(x){return x.subject!==subject;}));
+  for(var i=0;i<ordered.length;i++){
+    var topic=ordered[i];
+    for(var j=0;j<topic.keys.length;j++){
+      if(ar.indexOf(normalizeAr(topic.keys[j]))>=0){
+        return {kind:"topic",title:topic.title,hint:topic.hint,steps:topic.steps,
+          answer:topic.answer,answerValue:null,checkKeywords:topic.check,practice:topic.practice};
+      }
+    }
+  }
+  return null;
+}
+
+function solveQuestion(raw,subject){
+  var t=normalizeDigits(raw).trim();
+  if(!t) return null;
+  var r=solvePercent(t); if(r) return r;
+  r=solveEquation(t); if(r) return r;
+  r=solveFractionExpr(t); if(r) return r;
+  r=solveWordProblem(t,subject); if(r) return r;
+  r=solveArithmetic(t); if(r) return r;
+  r=solveTopic(t,subject); if(r) return r;
+  var fb=FALLBACKS[subject]||FALLBACKS.math;
+  return {kind:"fallback",title:fb.title,hint:fb.hint,steps:fb.steps,answer:fb.answer,
+    answerValue:null,checkKeywords:null,practice:null};
+}
+/*PURE-END*/
+
+/* ===== واجهة التطبيق ===== */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+/* تخزين محلي مع بديل في الذاكرة إذا مُنع */
+var memStore={};
+var store={
+  get:function(k){try{var v=localStorage.getItem(k);return v===null?(memStore[k]||null):v;}catch(e){return memStore[k]||null;}},
+  set:function(k,v){memStore[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
+};
+var stars=parseInt(store.get("hw_stars")||"0",10)||0;
+var history=[];
+try{history=JSON.parse(store.get("hw_history")||"[]");if(!Array.isArray(history))history=[];}catch(e){history=[];}
+
+function renderStars(award){
+  $("starsCount").textContent=stars;
+  if(award){
+    var pill=$("starsPill");
+    pill.classList.remove("pulse");void pill.offsetWidth;pill.classList.add("pulse");
+    var f=document.createElement("span");f.className="float-star";f.textContent="+"+award+" ★";
+    pill.appendChild(f);setTimeout(function(){f.remove();},1200);
+  }
+}
+function addStars(n){stars+=n;store.set("hw_stars",String(stars));renderStars(n);}
+
+/* المواد والصفوف */
+var SUBJECTS=[
+ {id:"math",name:"رياضيات",color:"#0e7c6b"},
+ {id:"science",name:"علوم",color:"#2e9e4f"},
+ {id:"arabic",name:"عربي",color:"#e4572e"},
+ {id:"english",name:"إنجليزي",color:"#5b5bd6"},
+ {id:"social",name:"اجتماعيات",color:"#f2a81d"}
+];
+var subject="math";
+var chipsBox=$("subjectChips");
+SUBJECTS.forEach(function(s){
+  var b=document.createElement("button");
+  b.type="button";b.className="chip";b.dataset.id=s.id;
+  b.setAttribute("aria-pressed",s.id===subject?"true":"false");
+  b.innerHTML='<span class="dot" style="background:'+s.color+'"></span>'+s.name;
+  b.addEventListener("click",function(){
+    subject=s.id;
+    chipsBox.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c.dataset.id===subject?"true":"false");});
+    renderExamples();
+  });
+  chipsBox.appendChild(b);
+});
+var GRADES=["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي",
+ "الأول المتوسط","الثاني المتوسط","الثالث المتوسط","الأول الثانوي","الثاني الثانوي","الثالث الثانوي"];
+var gradeSel=$("gradeSel");
+GRADES.forEach(function(g,i){
+  var o=document.createElement("option");o.value=g;o.textContent="الصف "+g;
+  if(i===5)o.selected=true;
+  gradeSel.appendChild(o);
+});
+
+/* أمثلة جاهزة */
+var EXAMPLES={
+ math:["1/2 + 1/4","15% من 200","2x + 3 = 11","وزّع 24 قلماً على 4 طلاب بالتساوي، كم نصيب كل طالب؟","8 × 7"],
+ science:["ما التمثيل الضوئي؟","اشرح دورة الماء","ما الجاذبية؟"],
+ arabic:["ما الفرق بين الفاعل والمفعول به؟","قواعد الإملاء: التاء المربوطة والهمزة"],
+ english:["اشرح الأزمنة present و past","مفردات إنجليزية مهمة"],
+ social:["معلومات عن المملكة العربية السعودية","كيف أقرأ الخريطة والاتجاهات؟"]
+};
+function renderExamples(){
+  var box=$("examples");box.innerHTML="";
+  (EXAMPLES[subject]||[]).forEach(function(ex){
+    var b=document.createElement("button");
+    b.type="button";b.className="ex";b.textContent=ex;
+    b.addEventListener("click",function(){$("qText").value=ex;explain();});
+    box.appendChild(b);
+  });
+}
+renderExamples();
+
+/* تبويبات */
+document.querySelectorAll("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b===btn?"true":"false");});
+    ["ask","tools","timer","history"].forEach(function(id){
+      $("tab-"+id).classList.toggle("hidden",id!==btn.dataset.tab);
+    });
+    if(btn.dataset.tab==="history")renderHistory();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* صورة السؤال: معاينة فقط */
+var photoUrl=null;
+$("photoInput").addEventListener("change",function(e){
+  var file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  if(photoUrl)URL.revokeObjectURL(photoUrl);
+  photoUrl=URL.createObjectURL(file);
+  $("photoImg").src=photoUrl;
+  $("photoBox").classList.remove("hidden");
+  $("photoRemove").classList.remove("hidden");
+  $("qText").focus();
+});
+$("photoRemove").addEventListener("click",function(){
+  if(photoUrl)URL.revokeObjectURL(photoUrl);
+  photoUrl=null;$("photoInput").value="";
+  $("photoBox").classList.add("hidden");
+  $("photoRemove").classList.add("hidden");
+});
+
+/* الشرح المتدرج */
+var current=null,attemptDone=false,practiceDone=false;
+function explain(){
+  var q=$("qText").value.trim();
+  var card=$("resultCard");
+  if(!q){
+    card.classList.remove("hidden");
+    card.innerHTML='<div class="hint-box"><span class="cap">اكتب سؤالك أولاً</span><br>اكتب نص السؤال في المربع، أو جرّب أحد الأمثلة الجاهزة، وسأشرحه لك خطوة بخطوة.</div>';
+    card.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  current=solveQuestion(q,subject);
+  attemptDone=false;practiceDone=false;
+  /* حفظ في السجل */
+  history.unshift({q:q,subject:subject,grade:gradeSel.value,title:current.title,ts:Date.now()});
+  history=history.slice(0,60);
+  store.set("hw_history",JSON.stringify(history));
+
+  var isNumeric=current.answerValue!==null&&current.answerValue!==undefined;
+  var html="";
+  html+='<span class="badge">'+esc(current.title)+'</span>';
+  html+='<h2>سؤالك: '+esc(q)+'</h2>';
+  html+='<div class="hint-box"><span class="cap">تلميح أولاً:</span><br>'+esc(current.hint)+'</div>';
+  if(current.kind!=="fallback"){
+    html+='<label class="lbl" for="attemptInput">حاول بنفسك قبل رؤية الحل</label>';
+    html+='<div class="attempt"><input id="attemptInput" type="text" inputmode="'+(isNumeric?"decimal":"text")+'" dir="'+(isNumeric?"ltr":"rtl")+'" placeholder="'+(isNumeric?"اكتب ناتجك هنا (مثال: 3/4 أو 30)":"اكتب إجابتك بكلماتك")+'" />';
+    html+='<button class="btn amber" id="attemptBtn" type="button">تحقق من محاولتي</button></div>';
+    html+='<div class="feedback" id="attemptFeedback" aria-live="polite"></div>';
+  }
+  html+='<button class="btn primary big" id="revealBtn" type="button">أرني الحل كاملاً خطوة بخطوة</button>';
+  html+='<div id="solutionBox" class="hidden"></div>';
+  html+='<div id="practiceBox"></div>';
+  card.innerHTML=html;
+  card.classList.remove("hidden");
+
+  var attemptBtn=$("attemptBtn");
+  if(attemptBtn){
+    var check=function(){
+      var fb=$("attemptFeedback"),val=$("attemptInput").value.trim();
+      if(!val){fb.className="feedback bad";fb.textContent="اكتب محاولتك أولاً، حتى لو لم تكن متأكداً. المحاولة هي بداية التعلم.";return;}
+      var ok=false;
+      if(isNumeric){
+        var num=parseAnswerValue(val);
+        ok=!isNaN(num)&&Math.abs(num-current.answerValue)<0.011;
+      }else if(current.checkKeywords){
+        var ar=normalizeAr(val);
+        ok=current.checkKeywords.some(function(k){return ar.indexOf(normalizeAr(k))>=0;});
+      }
+      if(ok){
+        fb.className="feedback ok";
+        if(!attemptDone){attemptDone=true;addStars(2);fb.textContent="أحسنت! إجابتك صحيحة، كسبت نجمتين ★★ افتح الحل لتتأكد من خطواتك، ثم جرّب السؤال التدريبي.";}
+        else fb.textContent="صحيحة مرة أخرى، أحسنت!";
+        showPractice();
+      }else{
+        fb.className="feedback bad";
+        fb.textContent="قربت! راجع التلميح وحاول مرة أخرى، أو افتح الحل خطوة بخطوة وتابع معي.";
+      }
+    };
+    attemptBtn.addEventListener("click",check);
+    $("attemptInput").addEventListener("keydown",function(e){if(e.key==="Enter")check();});
+  }
+  $("revealBtn").addEventListener("click",function(){
+    var box=$("solutionBox");
+    var stepsHtml=current.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("");
+    box.innerHTML='<ol class="steps">'+stepsHtml+'</ol><div class="final-answer">الإجابة: '+esc(current.answer)+'</div>';
+    box.classList.remove("hidden");
+    this.classList.add("hidden");
+    showPractice();
+  });
+  card.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("explainBtn").addEventListener("click",explain);
+
+/* سؤال تدريبي مشابه */
+function showPractice(){
+  if(!current||!current.practice)return;
+  var box=$("practiceBox");
+  if(box.dataset.shown)return;
+  box.dataset.shown="1";
+  var p=current.practice;
+  var html='<div class="practice"><span class="badge">سؤال تدريبي مشابه</span>';
+  html+='<h3>'+esc(p.q)+'</h3>';
+  if(p.options){
+    html+='<div id="practiceOpts">';
+    p.options.forEach(function(opt,i){
+      html+='<button class="opt" type="button" data-i="'+i+'">'+esc(opt)+'</button>';
+    });
+    html+='</div>';
+  }else{
+    html+='<div class="attempt"><input id="practiceInput" type="text" inputmode="decimal" dir="ltr" placeholder="اكتب ناتجك" />';
+    html+='<button class="btn amber" id="practiceBtn" type="button">تحقق</button></div>';
+  }
+  html+='<div class="feedback" id="practiceFeedback" aria-live="polite"></div></div>';
+  box.innerHTML=html;
+
+  function finish(ok){
+    var fb=$("practiceFeedback");
+    if(ok){
+      fb.className="feedback ok";
+      if(!practiceDone){practiceDone=true;addStars(3);
+        fb.textContent="ممتاز! إجابة صحيحة، كسبت 3 نجوم ★★★ "+(p.explain||"");}
+      else fb.textContent="صحيحة! "+(p.explain||"");
+    }else{
+      fb.className="feedback bad";
+      fb.textContent="ليست صحيحة بعد. فكّر في خطوات الحل السابق وحاول مرة أخرى.";
+    }
+  }
+  if(p.options){
+    box.querySelectorAll(".opt").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var i=parseInt(btn.dataset.i,10);
+        if(i===p.correct){btn.classList.add("correct");finish(true);}
+        else{btn.classList.add("wrong");finish(false);}
+      });
+    });
+  }else{
+    var checkP=function(){
+      var v=$("practiceInput").value.trim();
+      if(!v)return;
+      var num=parseAnswerValue(v);
+      finish(!isNaN(num)&&Math.abs(num-p.answerValue)<0.011);
+    };
+    $("practiceBtn").addEventListener("click",checkP);
+    $("practiceInput").addEventListener("keydown",function(e){if(e.key==="Enter")checkP();});
+  }
+}
+
+/* ===== الأدوات ===== */
+function toolOut(id,steps,answer){
+  $(id).innerHTML='<ul class="mini-steps">'+steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+
+    '</ul><div class="final-answer">'+esc(answer)+'</div>';
+}
+$("fracBtn").addEventListener("click",function(){
+  var a=parseInt($("fA").value,10),b=parseInt($("fB").value,10),
+      c=parseInt($("fC").value,10),d=parseInt($("fD").value,10),op=$("fOp").value;
+  if([a,b,c,d].some(isNaN)||b===0||d===0){
+    $("fracOut").innerHTML='<div class="feedback bad" style="display:block">أدخل أعداداً صحيحة، وتذكّر أن المقام لا يكون صفراً.</div>';return;
+  }
+  var r=fractionSteps(a,b,op,c,d);
+  if(!r){$("fracOut").innerHTML='<div class="feedback bad" style="display:block">لا يمكن القسمة على كسر بسطه صفر.</div>';return;}
+  var sym={"+":"+","-":"-","*":"×","/":"÷"}[op];
+  toolOut("fracOut",r.steps,a+"/"+b+" "+sym+" "+c+"/"+d+" = "+r.answerText);
+});
+$("pctBtn").addEventListener("click",function(){
+  var pct=parseFloat($("pPct").value),of=parseFloat($("pOf").value);
+  if(isNaN(pct)||isNaN(of)){$("pctOut").innerHTML='<div class="feedback bad" style="display:block">أدخل النسبة والعدد أولاً.</div>';return;}
+  var r=percentSteps(pct,of);
+  toolOut("pctOut",r.steps,fmt(pct)+"% من "+fmt(of)+" = "+fmt(r.value));
+});
+$("eqBtn").addEventListener("click",function(){
+  var a=parseFloat($("eA").value),b=parseFloat($("eB").value),c=parseFloat($("eC").value);
+  if([a,b,c].some(isNaN)||a===0){$("eqOut").innerHTML='<div class="feedback bad" style="display:block">أدخل الأعداد الثلاثة، ومعامل x لا يكون صفراً.</div>';return;}
+  var r=equationSteps(a,b,c);
+  toolOut("eqOut",r.steps,"x = "+fmt(r.x));
+});
+var mulSel=$("mulSel");
+for(var n=2;n<=12;n++){
+  var o=document.createElement("option");o.value=n;o.textContent="جدول "+n;
+  if(n===7)o.selected=true;
+  mulSel.appendChild(o);
+}
+function renderMul(){
+  var v=parseInt(mulSel.value,10),html="";
+  for(var i=1;i<=12;i++)html+='<div class="mul-cell">'+v+" × "+i+" = "+(v*i)+"</div>";
+  $("mulGrid").innerHTML=html;
+}
+mulSel.addEventListener("change",renderMul);
+renderMul();
+
+/* ===== مؤقّت بومودورو ===== */
+var timer={mode:"focus",total:25*60,left:25*60,running:false,handle:null,cycles:0};
+function fmtClock(sec){
+  var m=Math.floor(sec/60),s=sec%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+function renderTimer(){
+  $("timerClock").textContent=fmtClock(timer.left);
+  $("timerBar").style.width=(timer.total?Math.round(timer.left/timer.total*100):0)+"%";
+  $("timerMode").textContent=timer.mode==="focus"?"وقت التركيز":"وقت الاستراحة";
+  $("timerToggle").textContent=timer.running?"إيقاف مؤقت":(timer.left<timer.total?"أكمل":"ابدأ");
+  $("modeFocus").setAttribute("aria-pressed",timer.mode==="focus"?"true":"false");
+  $("modeBreak").setAttribute("aria-pressed",timer.mode==="break"?"true":"false");
+  $("timerCycles").textContent="جولات تركيز أنجزتها: "+timer.cycles;
+}
+function setMode(mode){
+  timer.mode=mode;timer.total=(mode==="focus"?25:5)*60;timer.left=timer.total;
+  stopTimer();renderTimer();
+}
+function stopTimer(){
+  timer.running=false;
+  if(timer.handle){clearInterval(timer.handle);timer.handle=null;}
+}
+function beep(){
+  try{
+    var ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    if(ctx.state==="suspended")ctx.resume();
+    [0,0.35,0.7].forEach(function(delay){
+      var osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.frequency.value=880;osc.type="sine";
+      gain.gain.setValueAtTime(0.18,ctx.currentTime+delay);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+0.3);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(ctx.currentTime+delay);osc.stop(ctx.currentTime+delay+0.32);
+    });
+  }catch(e){}
+}
+$("timerToggle").addEventListener("click",function(){
+  if(timer.running){stopTimer();renderTimer();return;}
+  if(timer.left<=0)timer.left=timer.total;
+  timer.running=true;beep.ctx=beep.ctx||null;
+  try{if(!beep.ctx)beep.ctx=new (window.AudioContext||window.webkitAudioContext)();if(beep.ctx.state==="suspended")beep.ctx.resume();}catch(e){}
+  timer.handle=setInterval(function(){
+    timer.left--;
+    if(timer.left<=0){
+      timer.left=0;stopTimer();beep();
+      if(timer.mode==="focus"){timer.cycles++;addStars(1);}
+      renderTimer();
+      var next=timer.mode==="focus"?"break":"focus";
+      setTimeout(function(){setMode(next);},600);
+      return;
+    }
+    renderTimer();
+  },1000);
+  renderTimer();
+});
+$("timerReset").addEventListener("click",function(){setMode(timer.mode);});
+$("modeFocus").addEventListener("click",function(){setMode("focus");});
+$("modeBreak").addEventListener("click",function(){setMode("break");});
+renderTimer();
+
+/* ===== السجل ===== */
+function subjectName(id){
+  for(var i=0;i<SUBJECTS.length;i++)if(SUBJECTS[i].id===id)return SUBJECTS[i].name;
+  return id;
+}
+function renderHistory(){
+  var box=$("historyList");
+  $("clearHistory").classList.toggle("hidden",history.length===0);
+  if(!history.length){
+    box.innerHTML='<div class="empty">لا أسئلة بعد. اسأل أول سؤال وستجده محفوظاً هنا مع نجومك ★</div>';
+    return;
+  }
+  box.innerHTML="";
+  history.forEach(function(item){
+    var b=document.createElement("button");
+    b.type="button";b.className="hist-item";
+    var date=new Date(item.ts);
+    var when=date.toLocaleDateString("ar-SA")+" "+date.toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"});
+    b.innerHTML="<div>"+esc(item.q)+'</div><div class="meta">'+esc(subjectName(item.subject))+" • "+esc(item.grade||"")+" • "+esc(item.title||"")+" • "+esc(when)+"</div>";
+    b.addEventListener("click",function(){
+      subject=item.subject;
+      chipsBox.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c.dataset.id===subject?"true":"false");});
+      renderExamples();
+      $("qText").value=item.q;
+      document.querySelector('nav.tabs button[data-tab="ask"]').click();
+      explain();
+    });
+    box.appendChild(b);
+  });
+}
+$("clearHistory").addEventListener("click",function(){
+  history=[];store.set("hw_history","[]");renderHistory();
+});
+
+renderStars(0);
+})();
+</script>
+</body>
+</html>
